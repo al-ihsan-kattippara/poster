@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2026.12.11.11" />
+  <meta name="app-version" content="2026.12.11.12" />
   <title>Al Ihsan Kattippara — Poster Studio</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./favicon.png" />
@@ -726,7 +726,7 @@
   </style>
 </head>
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <div id="appShell" class="min-h-screen flex flex-col" style="min-height:100dvh;">
+  <div id="appShell" class="min-h-screen flex flex-col">
     <!-- Top Header / Mode Switcher -->
     <header class="bg-[var(--background)]">
       <div class="mx-auto max-w-[1400px] px-4 pt-4 pb-2">
@@ -765,7 +765,7 @@
               </button>
               <div class="px-3 py-1.5 text-[11px] text-[#6B7280] border-t border-[var(--border)] mt-1 flex items-center justify-between">
                 <span lang="ml">അപ്‌ഡേറ്റ്: ഓട്ടോ</span>
-                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.11</span>
+                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.12</span>
               </div>
             </div>
           </div>
@@ -786,7 +786,7 @@
     </header>
 
     <!-- HOME SELECTOR (Clean Buttons Only) -->
-    <main id="view-home" class="mx-auto w-full max-w-[540px] flex-1 flex flex-col justify-center px-4 py-3 space-y-4">
+    <main id="view-home" class="mx-auto w-full max-w-[540px] px-4 py-4 space-y-4">
       <!-- Today's Date Card -->
       <div class="ui-card relative p-5 text-center">
         <button id="homeDigitToggleBtn" type="button" class="ui-icon-circle absolute right-3.5 top-3.5 h-8 w-8 cursor-pointer" title="Toggle Hijri digit style" aria-label="Toggle Hijri digit style">
@@ -838,8 +838,8 @@
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
           </span>
           <div>
-            <div class="text-sm font-bold text-[#111827]">Download HD</div>
-            <div class="text-[11px] text-[#6B7280]">Today's Calendar</div>
+            <div class="text-sm font-bold text-[#111827]">Save Today HD</div>
+            <div class="text-[11px] text-[#6B7280]">2250×3000 PNG</div>
           </div>
         </button>
       </div>
@@ -1291,7 +1291,7 @@
     </main>
 
     <!-- Compact Prayer Time Footer -->
-    <footer id="appFooter" class="mt-auto mx-auto w-full max-w-[760px] px-4 pt-1" style="padding-bottom:max(14px,env(safe-area-inset-bottom));">
+    <footer id="appFooter" class="mt-auto mx-auto w-full max-w-[760px] px-4 pb-5 pt-2">
       <div class="ui-card p-3.5">
         <div class="flex items-center justify-between gap-2 px-0.5">
           <span class="text-xs font-bold text-[#111827]">Prayer Time · Kozhikode</span>
@@ -1301,7 +1301,7 @@
       </div>
       <div class="mt-3 flex items-center justify-between px-1 text-[11px] font-medium text-[#6B7280]">
         <span>© 2026 Al Ihsan Kattippara</span>
-        <span class="font-semibold">v2026.12.11.11</span>
+        <span class="font-semibold">v2026.12.11.12</span>
       </div>
     </footer>
 
@@ -1821,9 +1821,9 @@
         ];
         prayerList.innerHTML = order.map((slot) => {
           const f = fmtPrayer(r.prayer[slot.key], state.timeFormat === "24h" ? "24h" : "12h", slot.key);
-          return `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-2 py-2.5 text-center">
-            <div class="text-[9.5px] font-semibold uppercase tracking-tight text-[#6B7280] whitespace-nowrap">${slot.en} · ${slot.ar}</div>
-            <div class="mt-1 text-xs font-bold text-[#111827] tabular-nums">${f.time} <span class="text-[10px] font-medium text-[#6B7280]">${f.period || ""}</span></div>
+          return `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-center">
+            <div class="text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">${slot.en} · ${slot.ar}</div>
+            <div class="mt-0.5 text-xs font-bold text-[#111827] tabular-nums">${f.time} <span class="text-[10px] font-medium text-[#6B7280]">${f.period || ""}</span></div>
           </div>`;
         }).join("");
       }
