@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2026.12.11.5" />
+  <meta name="app-version" content="2026.12.11.6" />
   <title>Al Ihsan Kattippara — Poster Studio</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./favicon.png" />
@@ -504,6 +504,7 @@
       box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.03);
     }
     .grid-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    @media (min-width: 640px) { .sm\:grid-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
     .w-5 { width: 1.25rem; }
     .h-5 { height: 1.25rem; }
     .w-8 { width: 2rem; }
@@ -743,6 +744,9 @@
           </div>
 
           <div class="relative flex items-center gap-1.5">
+                        <button id="headerThemeBtn" type="button" class="ui-header-btn" title="Switch Light / Dark theme" aria-label="Switch Light / Dark theme">
+              <span id="headerThemeIcon" class="text-sm leading-none">☀️</span>
+            </button>
             <button id="headerNotifyBtn" type="button" class="ui-header-btn relative" title="Hijri Moon Sighting Status" aria-label="Hijri Moon Sighting Status">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
             <span id="headerNotifyDot" class="hidden absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-amber-500"></span>
@@ -761,7 +765,7 @@
               </button>
               <div class="px-3 py-1.5 text-[11px] text-[#6B7280] border-t border-[var(--border)] mt-1 flex items-center justify-between">
                 <span lang="ml">അപ്‌ഡേറ്റ്: ഓട്ടോ</span>
-                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.5</span>
+                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.6</span>
               </div>
             </div>
           </div>
@@ -1280,6 +1284,17 @@
       </div>
     </main>
 
+    <!-- Compact Prayer Time Footer -->
+    <footer id="appFooter" class="mt-auto mx-auto w-full max-w-[760px] px-4 pb-5 pt-2">
+      <div class="ui-card p-3.5">
+        <div class="flex items-center justify-between gap-2 px-0.5">
+          <span class="text-xs font-bold text-[#111827]">Prayer Time · Kozhikode</span>
+          <span id="homePrayerDateTag" class="text-[11px] font-medium text-[#6B7280]">Today</span>
+        </div>
+        <div id="homePrayerList" class="mt-2.5 grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+      </div>
+    </footer>
+
     <!-- iPhone / iOS Save-to-Photos Modal -->
     <div id="iosSaveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="iosSaveTitle">
       <div class="w-full max-w-[420px] rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl space-y-4">
@@ -1794,20 +1809,10 @@
         ];
         prayerList.innerHTML = order.map((slot) => {
           const f = fmtPrayer(r.prayer[slot.key], state.timeFormat === "24h" ? "24h" : "12h", slot.key);
-          return `<div class="ui-card p-3.5 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3 min-w-0">
-              <span class="ui-icon-circle h-10 w-10 text-xs font-bold">${slot.en.slice(0, 2).toUpperCase()}</span>
-              <div class="min-w-0">
-                <div class="text-sm font-semibold text-[#111827]">${slot.en}</div>
-                <div class="text-[11px] font-medium text-[#6B7280]">${slot.sub}</div>
-              </div>
-            </div>
-            <div class="text-right flex-shrink-0">
-              <div class="text-sm font-bold text-[#111827] tabular-nums">${f.time}</div>
-              <div class="text-[11px] font-medium text-[#6B7280]">${f.period || "24H"} · ${slot.ar}</div>
-            </div>
-          </div>`;
-        }).join("");
+          return <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-center">
+            <div class="text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">${slot.en} · ${slot.ar}</div>
+            <div class="mt-0.5 text-xs font-bold text-[#111827] tabular-nums">${f.time} <span class="text-[10px] font-medium text-[#6B7280]">${f.period || ""}</span></div>
+          </div>;        }).join("");
       }
     }
 
@@ -2970,11 +2975,20 @@
       const meta = document.getElementById("metaThemeColor");
       if (lbl) lbl.textContent = isDark ? "Theme: Dark" : "Theme: White";
       if (ico) ico.textContent = isDark ? "🌙" : "☀️";
+      const hIco = document.getElementById("headerThemeIcon");
+      if (hIco) hIco.textContent = isDark ? "🌙" : "☀️";
       if (meta) meta.setAttribute("content", isDark ? "#0b0f17" : "#ffffff");
       try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch {}
     }
     try { applyTheme(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"); } catch { applyTheme("light"); }
     const themeToggleBtn = document.getElementById("themeToggleBtn");
+    const headerThemeBtn = document.getElementById("headerThemeBtn");
+    if (headerThemeBtn) {
+      headerThemeBtn.addEventListener("click", () => {
+        const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+        applyTheme(next);
+      });
+    }
     if (themeToggleBtn) {
       themeToggleBtn.addEventListener("click", () => {
         const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
