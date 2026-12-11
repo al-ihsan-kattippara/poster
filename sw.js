@@ -1,4 +1,4 @@
-const CACHE_NAME = "al-ihsan-poster-v2";
+const CACHE_NAME = "al-ihsan-poster-v3";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -25,10 +25,20 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") {
+    self.skipWaiting();
+  }
+});
+
 self.addEventListener("fetch", (event) => {
   if (event.request.method !== "GET") return;
+  const reqUrl = new URL(event.request.url);
+  const isHtml = event.request.mode === "navigate" || reqUrl.pathname.endsWith("/") || reqUrl.pathname.endsWith("/index.html");
+  const fetchReq = isHtml ? new Request(event.request, { cache: "no-cache" }) : event.request;
+
   event.respondWith(
-    fetch(event.request)
+    fetch(fetchReq)
       .then((res) => {
         if (res && res.status === 200 && res.type === "basic") {
           const copy = res.clone();
