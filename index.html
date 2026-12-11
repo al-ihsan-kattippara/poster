@@ -604,93 +604,62 @@
       box-shadow: 0 20px 55px -20px rgba(4, 71, 98, 0.28);
     }
 
-    /* Mobile / Desktop Preview Frame Switcher */
-    body.mobile-mode {
-      background-color: #e5e7eb;
-    }
-    body.mobile-mode #appShell {
-      width: 390px;
-      max-width: 100%;
-      min-height: 760px;
-      max-height: calc(100vh - 68px);
-      margin: 10px auto 16px;
-      border-radius: 28px;
-      border: 8px solid #0f172a;
-      box-shadow: 0 24px 60px -16px rgba(15, 23, 42, 0.35);
-      overflow-y: auto;
-      overflow-x: hidden;
-      background-color: var(--background);
-    }
-    .mobile-mode header > div {
-      padding: 10px 14px !important;
-      gap: 8px !important;
-    }
-    .mobile-mode #headerTitle {
-      font-size: 1rem !important;
-    }
-    .mobile-mode #view-home {
-      padding: 12px 14px 20px !important;
-    }
-    .mobile-mode #view-calendar {
-      display: flex !important;
-      flex-direction: column !important;
-    }
-    .mobile-mode #view-calendar.hidden {
-      display: none !important;
-    }
-    .mobile-mode #view-calendar > section {
-      order: 1 !important;
-      padding: 14px !important;
-    }
-    .mobile-mode #view-calendar > aside {
-      order: 2 !important;
-      border-right: 0 !important;
-      border-top: 1px solid var(--border) !important;
-      padding: 16px 14px !important;
-    }
-    .mobile-mode #view-death > div:not(#dnCropModal) {
-      display: flex !important;
-      flex-direction: column !important;
-    }
-    .mobile-mode #dnCropModal.hidden,
-    .mobile-mode #hijriVerifyModal.hidden {
-      display: none !important;
-    }
-    .mobile-mode #view-death section {
-      order: 1 !important;
-      min-height: auto !important;
-      padding: 14px !important;
-    }
-    .mobile-mode #view-death aside {
-      order: 2 !important;
-      min-height: auto !important;
-      border-right: 0 !important;
-      border-top: 1px solid var(--editor-border) !important;
-    }
-    .mobile-mode #view-death aside > div {
-      padding: 18px 14px !important;
-    }
-    .mobile-mode #dnDownloadBtn {
-      width: 34px !important;
-      height: 34px !important;
-      top: 8px !important;
-      right: 8px !important;
-    }
-    .mobile-mode #hijriVerifyModal > div,
-    .mobile-mode #dnCropModal > div {
-      max-width: 358px !important;
-    }
-    @media (max-width: 440px) {
-      #viewportBar { display: none !important; }
-      body.mobile-mode { background-color: var(--background); }
-      body.mobile-mode #appShell {
-        width: 100%;
-        min-height: 100vh;
-        max-height: none;
-        margin: 0;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
+    /* Responsive Mobile Layout (<= 768px) */
+    @media (max-width: 768px) {
+      header > div {
+        padding: 10px 14px !important;
+        gap: 8px !important;
+      }
+      #headerTitle {
+        font-size: 1rem !important;
+      }
+      #view-home {
+        padding: 12px 14px 20px !important;
+      }
+      #view-calendar {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      #view-calendar.hidden {
+        display: none !important;
+      }
+      #view-calendar > section {
+        order: 1 !important;
+        padding: 14px !important;
+      }
+      #view-calendar > aside {
+        order: 2 !important;
+        border-right: 0 !important;
+        border-top: 1px solid var(--border) !important;
+        padding: 16px 14px !important;
+      }
+      #view-death > div:not(#dnCropModal) {
+        display: flex !important;
+        flex-direction: column !important;
+      }
+      #view-death section {
+        order: 1 !important;
+        min-height: auto !important;
+        padding: 14px !important;
+      }
+      #view-death aside {
+        order: 2 !important;
+        min-height: auto !important;
+        border-right: 0 !important;
+        border-top: 1px solid var(--editor-border) !important;
+      }
+      #view-death aside > div {
+        padding: 18px 14px !important;
+      }
+      #dnDownloadBtn {
+        width: 34px !important;
+        height: 34px !important;
+        top: 8px !important;
+        right: 8px !important;
+      }
+      #hijriVerifyModal > div,
+      #dnCropModal > div {
+        max-width: 358px !important;
       }
     }
     .hidden {
@@ -698,17 +667,7 @@
     }
   </style>
 </head>
-<body class="mobile-mode bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
-  <!-- Viewport Size Bar (Mobile 390px / Desktop) -->
-  <div id="viewportBar" class="sticky top-0 z-40 flex items-center justify-center gap-2 border-b border-slate-300/80 bg-white/95 px-3 py-2 text-xs backdrop-blur">
-    <span class="font-semibold text-slate-600">Preview Size:</span>
-    <button id="vpMobileBtn" type="button" class="rounded-md bg-[#111827] px-3 py-1 font-semibold text-white cursor-pointer">
-      Mobile (390px)
-    </button>
-    <button id="vpDesktopBtn" type="button" class="rounded-md border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer">
-      Desktop
-    </button>
-  </div>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
   <div id="appShell" class="min-h-screen flex flex-col">
     <!-- Top Header / Mode Switcher -->
     <header class="bg-[var(--background)]">
@@ -2871,25 +2830,6 @@
       }
     }, 30000);
 
-    // Viewport mode switcher (Mobile 390px default / Desktop)
-    function setPreviewViewport(vp) {
-      const isMobile = vp === "mobile";
-      document.body.classList.toggle("mobile-mode", isMobile);
-      const mBtn = document.getElementById("vpMobileBtn");
-      const dBtn = document.getElementById("vpDesktopBtn");
-      if (mBtn && dBtn) {
-        mBtn.className = isMobile
-          ? "rounded-md bg-[#111827] px-3 py-1 font-semibold text-white cursor-pointer"
-          : "rounded-full border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer";
-        dBtn.className = !isMobile
-          ? "rounded-md bg-[#111827] px-3 py-1 font-semibold text-white cursor-pointer"
-          : "rounded-full border border-slate-300 bg-white px-3 py-1 font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer";
-      }
-    }
-    document.getElementById("vpMobileBtn").addEventListener("click", () => setPreviewViewport("mobile"));
-    document.getElementById("vpDesktopBtn").addEventListener("click", () => setPreviewViewport("desktop"));
-
-    setPreviewViewport("mobile");
     setMode("home");
     renderHomeToday();
     renderCalendar();
