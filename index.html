@@ -1266,6 +1266,26 @@
         </div>
       </div>
     </main>
+
+    <!-- iPhone / iOS Save-to-Photos Modal -->
+    <div id="iosSaveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4" role="dialog" aria-modal="true" aria-labelledby="iosSaveTitle">
+      <div class="w-full max-w-[420px] rounded-xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-2xl space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 id="iosSaveTitle" class="text-base font-bold text-[#111827]">Save Poster (iPhone)</h3>
+            <p class="text-xs text-[var(--ink-soft)] mt-1">iPhone Photos-ലേക്ക് സേവ് ചെയ്യാൻ <strong>Save / Share to Photos</strong> അമർത്തി <strong>Save Image</strong> തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ ചിത്രത്തിൽ അമർത്തിപ്പിടിച്ച് <strong>Save to Photos</strong> കൊടുക്കുക.</p>
+          </div>
+          <button id="iosSaveCloseBtn" type="button" class="rounded-lg border border-[var(--border)] px-2.5 py-1 text-xs font-semibold cursor-pointer">✕</button>
+        </div>
+        <div class="flex justify-center bg-[#F4F5F7] rounded-xl p-2">
+          <img id="iosSavePreviewImg" alt="Generated Poster" style="max-height:48vh;width:auto;border-radius:10px;border:1px solid var(--border);" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <button id="iosShareBtn" type="button" class="w-full h-10 rounded-xl bg-[#111827] text-white text-xs font-semibold cursor-pointer">Save / Share to Photos</button>
+          <a id="iosFilesLink" class="w-full h-9 rounded-xl border border-[var(--border)] bg-[var(--card)] text-[#111827] text-xs font-semibold flex items-center justify-center" style="text-decoration:none;">Download to Files</a>
+        </div>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -1996,11 +2016,77 @@
         ctx.fillText(record.note, W * 0.5, H * 0.945);
       }
 
-      const link = document.createElement("a");
-      link.download = `al-ihsan-day-calendar-${state.selectedDate}-2250x3000-300dpi.png`;
-      link.href = applyPngDpi(c.toDataURL("image/png"), 300);
-      link.click();
+      const filename = `al-ihsan-day-calendar-${state.selectedDate}-2250x3000-300dpi.png`;
+      const dataUrl = applyPngDpi(c.toDataURL("image/png"), 300);
+      triggerPngDownload(dataUrl, filename);
     }
+
+    let activeIosBlobUrl = null;
+    let activeIosFile = null;
+    function dataUrlToBlob(dataUrl) {
+      const parts = dataUrl.split(",");
+      const mime = (parts[0].match(/:(.*?);/) || [])[1] || "image/png";
+      const bin = atob(parts[1]);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return new Blob([bytes], { type: mime });
+    }
+    function closeIosSaveModal() {
+      const modal = document.getElementById("iosSaveModal");
+      if (modal) modal.classList.add("hidden");
+      if (activeIosBlobUrl) {
+        URL.revokeObjectURL(activeIosBlobUrl);
+        activeIosBlobUrl = null;
+      }
+      activeIosFile = null;
+    }
+    function triggerPngDownload(dataUrl, filename) {
+      const blob = dataUrlToBlob(dataUrl);
+      const blobUrl = URL.createObjectURL(blob);
+      const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+      if (isIOS) {
+        if (activeIosBlobUrl) URL.revokeObjectURL(activeIosBlobUrl);
+        activeIosBlobUrl = blobUrl;
+        activeIosFile = typeof File !== "undefined" ? new File([blob], filename, { type: "image/png" }) : null;
+        const img = document.getElementById("iosSavePreviewImg");
+        const filesLink = document.getElementById("iosFilesLink");
+        const shareBtn = document.getElementById("iosShareBtn");
+        if (img) img.src = blobUrl;
+        if (filesLink) {
+          filesLink.href = blobUrl;
+          filesLink.download = filename;
+        }
+        if (shareBtn) {
+          const canShareFile = !!(navigator.share && activeIosFile && (!navigator.canShare || navigator.canShare({ files: [activeIosFile] })));
+          shareBtn.classList.toggle("hidden", !canShareFile);
+        }
+        document.getElementById("iosSaveModal").classList.remove("hidden");
+        return;
+      }
+      const link = document.createElement("a");
+      link.download = filename;
+      link.href = blobUrl;
+      link.style.display = "none";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
+    }
+    document.getElementById("iosSaveCloseBtn").addEventListener("click", closeIosSaveModal);
+    document.getElementById("iosSaveModal").addEventListener("click", (e) => {
+      if (e.target.id === "iosSaveModal") closeIosSaveModal();
+    });
+    document.getElementById("iosShareBtn").addEventListener("click", async () => {
+      if (!activeIosFile || !navigator.share) return;
+      try {
+        await navigator.share({ files: [activeIosFile], title: activeIosFile.name });
+      } catch (err) {
+        if (err && err.name !== "AbortError") {
+          const fl = document.getElementById("iosFilesLink");
+          if (fl) fl.click();
+        }
+      }
+    });
 
     // Event bindings
     document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => setMode(b.dataset.nav)));
@@ -2653,10 +2739,7 @@
       // Prefer exact DOM-to-PNG SVG foreignObject export (identical to ZIP html-to-image), fallback to Canvas
       try {
         const svgPngUrl = await renderDeathNoticeDomToPng(W, H);
-        const link = document.createElement("a");
-        link.download = `al-ihsan-death-notice-${dnState.fields.date || "notice"}.png`;
-        link.href = svgPngUrl;
-        link.click();
+        triggerPngDownload(svgPngUrl, `al-ihsan-death-notice-${dnState.fields.date || "notice"}.png`);
         return;
       } catch {}
 
@@ -2768,10 +2851,7 @@
         ctx.restore();
       }
 
-      const link = document.createElement("a");
-      link.download = `al-ihsan-death-notice-${dnState.fields.date || "notice"}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
+      triggerPngDownload(canvas.toDataURL("image/png"), `al-ihsan-death-notice-${dnState.fields.date || "notice"}.png`);
     });
 
     updateDeathNoticePreview();
