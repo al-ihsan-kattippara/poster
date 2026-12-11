@@ -1,4 +1,4 @@
-const CACHE_NAME = "al-ihsan-poster-v1";
+const CACHE_NAME = "al-ihsan-poster-v2";
 const CORE_ASSETS = [
   "./",
   "./index.html",
