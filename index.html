@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2026.12.11.7" />
+  <meta name="app-version" content="2026.12.11.8" />
   <title>Al Ihsan Kattippara — Poster Studio</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./favicon.png" />
@@ -765,7 +765,7 @@
               </button>
               <div class="px-3 py-1.5 text-[11px] text-[#6B7280] border-t border-[var(--border)] mt-1 flex items-center justify-between">
                 <span lang="ml">അപ്‌ഡേറ്റ്: ഓട്ടോ</span>
-                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.7</span>
+                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.8</span>
               </div>
             </div>
           </div>
@@ -1819,10 +1819,11 @@
         ];
         prayerList.innerHTML = order.map((slot) => {
           const f = fmtPrayer(r.prayer[slot.key], state.timeFormat === "24h" ? "24h" : "12h", slot.key);
-          return <div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-center">
+          return `<div class="rounded-xl border border-[var(--border)] bg-[var(--background)] px-2.5 py-2 text-center">
             <div class="text-[10px] font-semibold uppercase tracking-wide text-[#6B7280]">${slot.en} · ${slot.ar}</div>
             <div class="mt-0.5 text-xs font-bold text-[#111827] tabular-nums">${f.time} <span class="text-[10px] font-medium text-[#6B7280]">${f.period || ""}</span></div>
-          </div>;        }).join("");
+          </div>`;
+        }).join("");
       }
     }
 
