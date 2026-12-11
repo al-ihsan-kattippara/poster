@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2026.12.11.6" />
+  <meta name="app-version" content="2026.12.11.7" />
   <title>Al Ihsan Kattippara — Poster Studio</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./favicon.png" />
@@ -765,7 +765,7 @@
               </button>
               <div class="px-3 py-1.5 text-[11px] text-[#6B7280] border-t border-[var(--border)] mt-1 flex items-center justify-between">
                 <span lang="ml">അപ്‌ഡേറ്റ്: ഓട്ടോ</span>
-                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.6</span>
+                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.7</span>
               </div>
             </div>
           </div>
@@ -864,6 +864,18 @@
     <main id="view-calendar" class="hidden mx-auto w-full max-w-[1400px] flex-1 flex-col lg:grid lg:grid-cols-[370px_minmax(0,1fr)]">
       <!-- Sidebar Controls -->
       <aside class="border-b lg:border-b-0 lg:border-r border-[var(--border)] bg-[var(--card)] p-5 sm:p-6 space-y-5">
+        <div class="space-y-2.5">
+        <button id="downloadCalBtn" type="button" class="h-11 w-full rounded-lg bg-[#111827] text-white text-sm font-bold hover:bg-[#1F2937] transition-colors cursor-pointer">
+          Download HD Calendar PNG (2250×3000 · 300 DPI)
+        </button>
+                <button id="toggleCalEditBtn" type="button" class="h-10 w-full rounded-lg border border-[var(--border)] bg-[var(--background)] px-3 text-xs font-bold text-[#111827] flex items-center justify-center gap-2 cursor-pointer hover:opacity-90">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span id="toggleCalEditLabel">Edit / Format</span>
+          </button>
+        </div>
+
+        <div id="calEditPanel" class="hidden space-y-5 border-t border-[var(--border)] pt-4">
+
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-base font-bold">Daily Calendar Controls</h2>
@@ -942,9 +954,7 @@
           <div id="prayerOverrideGrid" class="grid grid-cols-3 gap-1.5"></div>
         </div>
 
-        <button id="downloadCalBtn" type="button" class="h-11 w-full rounded-lg bg-[#111827] text-white text-sm font-bold hover:bg-[#1F2937] transition-colors cursor-pointer">
-          Download HD Calendar PNG (2250×3000 · 300 DPI)
-        </button>
+        </div>
       </aside>
 
       <!-- Live Poster Preview -->
@@ -2135,6 +2145,15 @@
     document.getElementById("brandHomeBtn").addEventListener("click", () => setMode("home"));
     document.getElementById("openDeathBtn").addEventListener("click", () => setMode("death"));
     document.getElementById("openCalendarBtn").addEventListener("click", () => setMode("calendar"));
+    const toggleCalEditBtn = document.getElementById("toggleCalEditBtn");
+    const calEditPanel = document.getElementById("calEditPanel");
+    const toggleCalEditLabel = document.getElementById("toggleCalEditLabel");
+    if (toggleCalEditBtn && calEditPanel) {
+      toggleCalEditBtn.addEventListener("click", () => {
+        const isHidden = calEditPanel.classList.toggle("hidden");
+        if (toggleCalEditLabel) toggleCalEditLabel.textContent = isHidden ? "Edit / Format" : "Hide Edit";
+      });
+    }
     document.getElementById("switchToCalFromDn").addEventListener("click", () => setMode("calendar"));
     document.getElementById("headerNotifyBtn").addEventListener("click", () => openHijriVerifyModal(null));
     document.getElementById("homeDigitToggleBtn").addEventListener("click", () => {
