@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2026.12.11.4" />
+  <meta name="app-version" content="2026.12.11.5" />
   <title>Al Ihsan Kattippara — Poster Studio</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./favicon.png" />
@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Al Ihsan" />
-  <meta name="theme-color" content="#111827" />
+  <meta id="metaThemeColor" name="theme-color" content="#ffffff" />
   <style>
     /* Self-contained Tailwind Preflight + Utility Styles (offline & CSP safe) */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); }
@@ -414,6 +414,55 @@
       --input: #e5e7eb;
     }
 
+    html.dark {
+      --background: #0b0f17;
+      --foreground: #f9fafb;
+      --workspace: #0b0f17;
+      --ink-soft: #9ca3af;
+      --editor-border: #1f2937;
+      --shadow-notice: 0 18px 45px -18px rgba(0, 0, 0, 0.55);
+      --card: #111827;
+      --card-foreground: #f9fafb;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --secondary: #1f2937;
+      --secondary-foreground: #f9fafb;
+      --muted: #1f2937;
+      --muted-foreground: #9ca3af;
+      --border: #1f2937;
+      --input: #374151;
+    }
+    html.dark .ui-card {
+      background-color: #111827;
+      border-color: #1f2937;
+      box-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.45);
+    }
+    html.dark .ui-icon-circle {
+      background-color: #1f2937;
+      color: #f9fafb;
+    }
+    html.dark .ui-header-btn {
+      background-color: #111827;
+      color: #f9fafb;
+      border-color: #1f2937;
+    }
+    html.dark .ui-header-btn:hover { background-color: #1f2937; }
+    html.dark .text-\[\#111827\] { color: #f9fafb !important; }
+    html.dark .text-\[\#6B7280\], html.dark .text-\[\#374151\] { color: #9ca3af !important; }
+    html.dark .bg-white { background-color: #111827 !important; }
+    html.dark .hover\:bg-\[\#F3F4F6\]:hover { background-color: #1f2937 !important; }
+    html.dark input, html.dark select, html.dark textarea {
+      background-color: #1f2937;
+      color: #f9fafb;
+      border-color: #374151;
+    }
+    header > div {
+      padding-top: max(14px, env(safe-area-inset-top));
+    }
+    #headerMenuDropdown {
+      max-width: calc(100vw - 24px);
+    }
+
     html, body {
       background-color: var(--background);
       color: var(--foreground);
@@ -702,13 +751,17 @@
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg>
             </button>
             <div id="headerMenuDropdown" class="hidden absolute right-0 top-11 z-50 w-56 rounded-xl border border-[var(--border)] bg-[var(--card)] p-1.5 shadow-xl">
+                            <button id="themeToggleBtn" type="button" class="w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[#111827] hover:bg-[#F3F4F6] cursor-pointer">
+                <span id="themeToggleLabel">Theme: White</span>
+                <span id="themeToggleIcon" class="text-xs">☀️</span>
+              </button>
               <button id="checkUpdateBtn" type="button" class="w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[#111827] hover:bg-[#F3F4F6] cursor-pointer">
                 <span>Check for updates</span>
                 <svg class="w-3.5 h-3.5 text-[#6B7280]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
               </button>
               <div class="px-3 py-1.5 text-[11px] text-[#6B7280] border-t border-[var(--border)] mt-1 flex items-center justify-between">
                 <span lang="ml">അപ്‌ഡേറ്റ്: ഓട്ടോ</span>
-                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.4</span>
+                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.5</span>
               </div>
             </div>
           </div>
@@ -728,9 +781,9 @@
       </div>
     </header>
 
-    <!-- HOME SELECTOR (FIRST FACE - Fintech Minimal Style) -->
-    <main id="view-home" class="mx-auto w-full max-w-[760px] px-4 py-4 space-y-4">
-      <!-- Hero Balance-style Summary Card -->
+    <!-- HOME SELECTOR (Clean Buttons Only) -->
+    <main id="view-home" class="mx-auto w-full max-w-[540px] px-4 py-4 space-y-4">
+      <!-- Today's Date Card -->
       <div class="ui-card relative p-5 text-center">
         <button id="homeDigitToggleBtn" type="button" class="ui-icon-circle absolute right-3.5 top-3.5 h-8 w-8 cursor-pointer" title="Toggle Hijri digit style" aria-label="Toggle Hijri digit style">
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
@@ -744,77 +797,45 @@
         </div>
       </div>
 
-      <!-- 4-Action Circular Icon Row -->
-      <div class="ui-card p-4">
-        <div class="grid grid-cols-4 gap-2 text-center">
-          <button id="openDeathBtn" type="button" class="flex flex-col items-center gap-1.5 cursor-pointer hover:opacity-85 transition-opacity">
-            <span class="ui-icon-circle h-11 w-11">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
-            </span>
-            <span class="text-[11px] font-medium text-[#111827]">Death Note</span>
-          </button>
-
-          <button id="openCalendarBtn" type="button" class="flex flex-col items-center gap-1.5 cursor-pointer hover:opacity-85 transition-opacity">
-            <span class="ui-icon-circle h-11 w-11">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-            </span>
-            <span class="text-[11px] font-medium text-[#111827]">Calendar</span>
-          </button>
-
-          <button id="homeVerifyBtn" type="button" class="flex flex-col items-center gap-1.5 cursor-pointer hover:opacity-85 transition-opacity">
-            <span class="ui-icon-circle h-11 w-11">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-            </span>
-            <span class="text-[11px] font-medium text-[#111827]">Sighting</span>
-          </button>
-
-          <button id="homeQuickDownloadBtn" type="button" class="flex flex-col items-center gap-1.5 cursor-pointer hover:opacity-85 transition-opacity">
-            <span class="ui-icon-circle h-11 w-11">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-            </span>
-            <span class="text-[11px] font-medium text-[#111827]">Save HD</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Studios Section -->
-      <div class="space-y-2.5">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-bold text-[#111827]">Poster Studios</h2>
-          <button id="homeSeeAllBtn" type="button" class="rounded-full bg-white px-3 py-1 text-xs font-medium text-[#111827] shadow-soft cursor-pointer hover:bg-slate-50">
-            see all
-          </button>
-        </div>
-
-        <button id="homeDeathCard" type="button" class="ui-card w-full p-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-95 transition-opacity">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="ui-icon-circle h-10 w-10">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-[13px] font-semibold text-[#111827] truncate">Death Notice</div>
-              <div class="text-[11px] font-medium text-[#6B7280] truncate">Official photo &amp; no-photo</div>
-            </div>
-          </div>
-          <div class="text-right flex-shrink-0">
-            <div class="text-sm font-bold text-[#111827]">Open</div>
+      <!-- Studio Buttons (No Repeats) -->
+      <div class="grid grid-cols-2 gap-3">
+        <button id="openDeathBtn" type="button" class="ui-card p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer hover:opacity-90 transition-opacity">
+          <span class="ui-icon-circle h-12 w-12">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-bold text-[#111827]">Death Notice</div>
             <div lang="ml" class="text-[11px] text-[#6B7280]">മരണ അറിയിപ്പ്</div>
           </div>
         </button>
 
-        <button id="homeCalCard" type="button" class="ui-card w-full p-3.5 flex items-center justify-between gap-3 text-left cursor-pointer hover:opacity-95 transition-opacity">
-          <div class="flex items-center gap-3 min-w-0">
-            <span class="ui-icon-circle h-10 w-10">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14"/><path d="m19 12-7 7-7-7"/></svg>
-            </span>
-            <div class="min-w-0">
-              <div class="text-[13px] font-semibold text-[#111827] truncate">Daily Calendar</div>
-              <div class="text-[11px] font-medium text-[#6B7280] truncate">2250×3000 HD · 300 DPI</div>
-            </div>
-          </div>
-          <div class="text-right flex-shrink-0">
-            <div class="text-sm font-bold text-[#111827]">Open</div>
+        <button id="openCalendarBtn" type="button" class="ui-card p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer hover:opacity-90 transition-opacity">
+          <span class="ui-icon-circle h-12 w-12">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-bold text-[#111827]">Day Calendar</div>
             <div lang="ml" class="text-[11px] text-[#6B7280]">ദൈനദിന കലണ്ടർ</div>
+          </div>
+        </button>
+
+        <button id="homeVerifyBtn" type="button" class="ui-card p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer hover:opacity-90 transition-opacity">
+          <span class="ui-icon-circle h-12 w-12">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-bold text-[#111827]">Moon Sighting</div>
+            <div lang="ml" class="text-[11px] text-[#6B7280]">മാസപ്പിറവി</div>
+          </div>
+        </button>
+
+        <button id="homeQuickDownloadBtn" type="button" class="ui-card p-4 flex flex-col items-center justify-center gap-2 text-center cursor-pointer hover:opacity-90 transition-opacity">
+          <span class="ui-icon-circle h-12 w-12">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+          </span>
+          <div>
+            <div class="text-sm font-bold text-[#111827]">Save Today HD</div>
+            <div class="text-[11px] text-[#6B7280]">2250×3000 PNG</div>
           </div>
         </button>
       </div>
@@ -834,15 +855,6 @@
           <div lang="ml" class="text-[11px] text-[#6B7280]">ഫോണിൽ സേവ് ചെയ്യാം</div>
         </div>
       </button>
-
-      <!-- Today's Prayer Schedule List (Transaction-card aesthetic) -->
-      <div class="space-y-2.5 pb-4">
-        <div class="flex items-center justify-between px-1">
-          <h2 class="text-sm font-bold text-[#111827]">Prayer Times · Kozhikode</h2>
-          <span id="homePrayerDateTag" class="text-[11px] font-medium text-[#6B7280]">Today</span>
-        </div>
-        <div id="homePrayerList" class="space-y-2"></div>
-      </div>
     </main>
     <!-- DAILY CALENDAR WORKSPACE -->
     <main id="view-calendar" class="hidden mx-auto w-full max-w-[1400px] flex-1 flex-col lg:grid lg:grid-cols-[370px_minmax(0,1fr)]">
@@ -2134,9 +2146,9 @@
       }
       exportPosterPng();
     });
-    document.getElementById("homeSeeAllBtn").addEventListener("click", () => setMode("calendar"));
-    document.getElementById("homeDeathCard").addEventListener("click", () => setMode("death"));
-    document.getElementById("homeCalCard").addEventListener("click", () => setMode("calendar"));
+
+
+
 
     els.calDateInput.addEventListener("change", (e) => {
       if (!e.target.value) return;
@@ -2946,6 +2958,28 @@
         if (document.visibilityState === "visible" && swReg) swReg.update().catch(() => {});
       });
       setInterval(() => { if (swReg) swReg.update().catch(() => {}); }, 30 * 60 * 1000);
+    }
+
+    // Light (White) & Dark Theme Switcher
+    const THEME_KEY = "al_ihsan_theme";
+    function applyTheme(theme) {
+      const isDark = theme === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      const lbl = document.getElementById("themeToggleLabel");
+      const ico = document.getElementById("themeToggleIcon");
+      const meta = document.getElementById("metaThemeColor");
+      if (lbl) lbl.textContent = isDark ? "Theme: Dark" : "Theme: White";
+      if (ico) ico.textContent = isDark ? "🌙" : "☀️";
+      if (meta) meta.setAttribute("content", isDark ? "#0b0f17" : "#ffffff");
+      try { localStorage.setItem(THEME_KEY, isDark ? "dark" : "light"); } catch {}
+    }
+    try { applyTheme(localStorage.getItem(THEME_KEY) === "dark" ? "dark" : "light"); } catch { applyTheme("light"); }
+    const themeToggleBtn = document.getElementById("themeToggleBtn");
+    if (themeToggleBtn) {
+      themeToggleBtn.addEventListener("click", () => {
+        const next = document.documentElement.classList.contains("dark") ? "light" : "dark";
+        applyTheme(next);
+      });
     }
 
     // 3-Dots Menu & Manual Check for Updates
