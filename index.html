@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2026.12.11.12" />
+  <meta name="app-version" content="2026.12.13.1" />
   <title>Al Ihsan Kattippara — Poster Studio</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="icon" href="./favicon.png" />
@@ -765,7 +765,7 @@
               </button>
               <div class="px-3 py-1.5 text-[11px] text-[#6B7280] border-t border-[var(--border)] mt-1 flex items-center justify-between">
                 <span lang="ml">അപ്‌ഡേറ്റ്: ഓട്ടോ</span>
-                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.11.12</span>
+                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.13.1</span>
               </div>
             </div>
           </div>
@@ -1301,7 +1301,7 @@
       </div>
       <div class="mt-3 flex items-center justify-between px-1 text-[11px] font-medium text-[#6B7280]">
         <span>© 2026 Al Ihsan Kattippara</span>
-        <span class="font-semibold">v2026.12.11.12</span>
+        <span class="font-semibold">v2026.12.13.1</span>
       </div>
     </footer>
 
@@ -1982,14 +1982,75 @@
       return `${dataUrl.slice(0, comma + 1)}${btoa(bin)}`;
     }
 
+    let posterFontsPromise = null;
+    function ensurePosterFontsLoaded(W = 2250) {
+      if (!document.fonts || typeof document.fonts.load !== "function") {
+        return document.fonts ? document.fonts.ready : Promise.resolve();
+      }
+      if (!posterFontsPromise) {
+        const specs = [
+          [`400 ${Math.round(W * 0.0223)}px "Montserrat"`, "2026"],
+          [`700 ${Math.round(W * 0.0223)}px "Montserrat"`, "SUNDAY DECEMBER 05:16 AM"],
+          [`900 ${Math.round(W * 0.0967)}px "Nexa"`, "0123456789"],
+          [`700 ${Math.round(W * 0.024)}px "GE MB Bold"`, "رجب ١٤٤٨ يوم الأحد"],
+          [`600 ${Math.round(W * 0.0188)}px "Anek Malayalam"`, "ഞായർതിങ്കൾചൊവ്വബുധൻവ്യാഴംവെള്ളിശനി"],
+          [`700 ${Math.round(W * 0.0192)}px "Anek Malayalam"`, "വൃശ്ചികംധനുമകരംകുംഭംമീനംമേടംഇടവംമിഥുനംകർക്കടകംചിങ്ങംകന്നിതുലാം"]
+        ];
+        posterFontsPromise = Promise.all(
+          specs.map(([font, sample]) => document.fonts.load(font, sample).catch(() => {}))
+        ).then(() => document.fonts.ready);
+      }
+      return posterFontsPromise;
+    }
+
+    // Center text by actual glyph ink bounds using alphabetic baseline so Indic fonts align identically across devices
+    function drawCenteredCanvasText(ctx, text, centerX, centerY, opts = {}) {
+      const value = String(text || "");
+      if (!value) return;
+      const { maxWidth = 0, fontWeight = "700", fontSize = 40, fontFamily = "sans-serif", direction = "ltr" } = opts;
+      ctx.save();
+      ctx.direction = direction;
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
+      let activeSize = fontSize;
+      ctx.font = `${fontWeight} ${activeSize}px ${fontFamily}`;
+      let m = ctx.measureText(value);
+      const hasInkMetrics = Number.isFinite(m.actualBoundingBoxAscent) && Number.isFinite(m.actualBoundingBoxDescent);
+      const measuredW = hasInkMetrics && Number.isFinite(m.actualBoundingBoxLeft) && Number.isFinite(m.actualBoundingBoxRight)
+        ? (m.actualBoundingBoxLeft + m.actualBoundingBoxRight)
+        : m.width;
+      if (maxWidth > 0 && measuredW > maxWidth && measuredW > 0) {
+        activeSize = Math.max(12, fontSize * (maxWidth / measuredW));
+        ctx.font = `${fontWeight} ${activeSize}px ${fontFamily}`;
+        m = ctx.measureText(value);
+      }
+      if (
+        hasInkMetrics &&
+        Number.isFinite(m.actualBoundingBoxLeft) &&
+        Number.isFinite(m.actualBoundingBoxRight) &&
+        (m.actualBoundingBoxAscent + m.actualBoundingBoxDescent) > 0
+      ) {
+        ctx.textAlign = "left";
+        ctx.textBaseline = "alphabetic";
+        const drawX = centerX - (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 2;
+        const drawY = centerY + (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;
+        ctx.fillText(value, drawX, drawY);
+      } else {
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(value, centerX, centerY);
+      }
+      ctx.restore();
+    }
+
     // Export poster using HTML5 2D Canvas at 2250x3000 HD and 300 DPI pHYs metadata
     async function exportPosterPng() {
-      await document.fonts.ready;
+      const W = 2250, H = 3000;
+      await ensurePosterFontsLoaded(W);
       const { record } = getActiveRecord();
       const [yy, mm, dd] = state.selectedDate.split("-");
       const mName = EN_MONTHS[Number(mm) - 1] || "DECEMBER";
 
-      const W = 2250, H = 3000;
       const c = document.createElement("canvas");
       c.width = W;
       c.height = H;
@@ -2017,8 +2078,12 @@
       ctx.fillStyle = "#111827";
       ctx.font = `700 ${W * 0.0186}px Montserrat, sans-serif`;
       ctx.fillText(record.dayEn.toUpperCase(), colCenters[0], H * 0.356);
-      ctx.font = `600 ${W * 0.0188}px "Anek Malayalam", sans-serif`;
-      ctx.fillText(record.dayMl, colCenters[1], H * 0.355);
+      drawCenteredCanvasText(ctx, record.dayMl, colCenters[1], H * 0.356, {
+        fontWeight: "600",
+        fontSize: W * 0.0188,
+        fontFamily: '"Anek Malayalam", "Manjari", sans-serif',
+        maxWidth: W * 0.135
+      });
       ctx.font = `700 ${W * 0.0202}px "GE MB Bold", serif`;
       ctx.fillText(record.dayAr.startsWith("يوم ") ? record.dayAr : `يوم ${record.dayAr}`, colCenters[2], H * 0.356);
 
@@ -2048,8 +2113,12 @@
 
       // Card 3: Malayalam
       ctx.fillStyle = "#ffffff";
-      ctx.font = `700 ${W * 0.0192}px "Anek Malayalam", sans-serif`;
-      ctx.fillText(record.mlMonthMl, cardX, H * 0.7324);
+      drawCenteredCanvasText(ctx, record.mlMonthMl, cardX, H * 0.7315, {
+        fontWeight: "700",
+        fontSize: W * 0.0192,
+        fontFamily: '"Anek Malayalam", "Manjari", sans-serif',
+        maxWidth: W * 0.135
+      });
       ctx.fillStyle = "#000000";
       ctx.font = `900 ${W * 0.0893}px Nexa, Montserrat, sans-serif`;
       ctx.fillText(String(record.mlDay).padStart(2, "0"), cardX, H * 0.7925);
@@ -2939,9 +3008,10 @@
     setMode(initialHash === "death" || initialHash === "calendar" ? initialHash : "home", true);
     renderHomeToday();
     renderCalendar();
+    ensurePosterFontsLoaded(2250).catch(() => {});
 
     // PWA Install, Auto-Update & 3-Dots Check for Updates (Android & iOS)
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || "2026.12.11.4";
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || "2026.12.13.1";
     let swReg = null;
     let toastTimer = null;
     function showAppToast(msg, ms = 3200) {
