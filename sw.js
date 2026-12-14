@@ -1,12 +1,12 @@
-const CACHE_NAME = "al-ihsan-poster-v13";
+const CACHE_NAME = "al-ihsan-poster-v14";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./pwa-icon-192.png",
-  "./pwa-icon-512.png",
+  "./pwa-icon-192.png?v=3",
+  "./pwa-icon-512.png?v=3",
   "./apple-touch-icon.png",
-  "./favicon.png"
+  "./favicon.png?v=3"
 ];
 
 self.addEventListener("install", (event) => {
