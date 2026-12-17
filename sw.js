@@ -1,4 +1,4 @@
-const CACHE_NAME = "al-ihsan-poster-v15";
+const CACHE_NAME = "al-ihsan-poster-v16";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -47,5 +47,17 @@ self.addEventListener("fetch", (event) => {
         return res;
       })
       .catch(() => caches.match(event.request))
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  event.waitUntil(
+    clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
+      for (const client of list) {
+        if ("focus" in client) return client.focus();
+      }
+      if (clients.openWindow) return clients.openWindow("./#calendar");
+    })
   );
 });

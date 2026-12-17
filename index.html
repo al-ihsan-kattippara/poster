@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2026.12.15.1" />
+  <meta name="app-version" content="2026.12.17.2" />
   <title>Al Ihsan Kattippara — Poster Studio</title>
   <link rel="manifest" href="./manifest.webmanifest?v=3" />
   <link rel="icon" href="./favicon.png?v=3" />
@@ -450,6 +450,7 @@
     html.dark .text-\[\#111827\] { color: #f9fafb !important; }
     html.dark .text-\[\#6B7280\], html.dark .text-\[\#374151\] { color: #9ca3af !important; }
     html.dark .bg-white { background-color: #111827 !important; }
+    html.dark #calReminderBanner { background-color: rgba(245, 158, 11, 0.12) !important; border-color: rgba(245, 158, 11, 0.4) !important; }
     html.dark .hover\:bg-\[\#F3F4F6\]:hover { background-color: #1f2937 !important; }
     html.dark input, html.dark select, html.dark textarea {
       background-color: #1f2937;
@@ -767,13 +768,17 @@
                 <span id="themeToggleLabel">Theme: White</span>
                 <span id="themeToggleIcon" class="text-xs">☀️</span>
               </button>
+              <button id="notifyToggleBtn" type="button" class="w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[#111827] hover:bg-[#F3F4F6] cursor-pointer">
+                <span id="notifyToggleLabel">9 AM Reminder</span>
+                <span id="notifyToggleIcon" class="text-xs">🔔</span>
+              </button>
               <button id="checkUpdateBtn" type="button" class="w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs font-semibold text-[#111827] hover:bg-[#F3F4F6] cursor-pointer">
                 <span>Check for updates</span>
                 <svg class="w-3.5 h-3.5 text-[#6B7280]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/></svg>
               </button>
               <div class="px-3 py-1.5 text-[11px] text-[#6B7280] border-t border-[var(--border)] mt-1 flex items-center justify-between">
                 <span lang="ml">അപ്‌ഡേറ്റ്: ഓട്ടോ</span>
-                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.15.1</span>
+                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.17.2</span>
               </div>
             </div>
           </div>
@@ -806,6 +811,24 @@
         </div>
         <div id="homeHeroSub" class="mt-2 inline-flex items-center justify-center gap-1.5 text-xs font-medium text-[#6B7280]">
           <span>02 رجب ١٤٤٨ هـ · 25 വൃശ്ചികം</span>
+        </div>
+      </div>
+
+      <!-- 9:00 AM Daily Calendar Download Reminder -->
+      <div id="calReminderBanner" class="hidden ui-card p-3.5 border border-amber-300 bg-amber-50/90 space-y-2.5">
+        <div class="flex items-start justify-between gap-2">
+          <div class="flex items-start gap-2.5 min-w-0">
+            <span class="text-base leading-none mt-0.5">🔔</span>
+            <div class="min-w-0">
+              <div lang="ml" class="font-manjari text-xs font-bold text-[#111827] leading-snug">ഇന്ന് നിങ്ങൾ DAY CALENDER ഡൌൺലോഡ് ചെയ്തില്ലല്ലോ!</div>
+              <div lang="ml" class="font-manjari text-[11px] text-[#6B7280] mt-0.5">രാവിലെ 9 മണി കഴിഞ്ഞു — ഇന്നത്തെ പോസ്റ്റർ ഡൗൺലോഡ് ചെയ്യുക.</div>
+            </div>
+          </div>
+          <button id="calReminderDismissBtn" type="button" class="rounded-md px-1.5 py-0.5 text-xs font-bold text-[#6B7280] hover:bg-black/5 cursor-pointer" aria-label="Dismiss reminder">✕</button>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="calReminderDownloadBtn" type="button" class="flex-1 h-9 rounded-xl bg-[#111827] text-white text-xs font-bold cursor-pointer hover:opacity-95">Download HD</button>
+          <button id="calReminderAllowNotifyBtn" type="button" class="hidden h-9 rounded-xl border border-[var(--border)] bg-white px-3 text-[11px] font-semibold text-[#111827] cursor-pointer">🔔 Allow Alert</button>
         </div>
       </div>
 
@@ -1312,7 +1335,7 @@
       </div>
       <div class="mt-3 flex items-center justify-between px-1 text-[11px] font-medium text-[#6B7280]">
         <span>© 2026 Al Ihsan Kattippara</span>
-        <span class="font-semibold">v2026.12.15.1</span>
+        <span class="font-semibold">v2026.12.17.2</span>
       </div>
     </footer>
 
@@ -2232,6 +2255,10 @@
       const filename = `al-ihsan-day-calendar-${state.selectedDate}-2250x3000-300dpi.png`;
       const dataUrl = applyPngDpi(c.toDataURL("image/png"), 300);
       triggerPngDownload(dataUrl, filename);
+      if (state.selectedDate === localDateKey()) {
+        try { localStorage.setItem("al_ihsan_last_cal_download", state.selectedDate); } catch {}
+        if (typeof checkDailyCalendarReminder === "function") checkDailyCalendarReminder();
+      }
     }
 
     let activeIosBlobUrl = null;
@@ -3103,8 +3130,128 @@
     renderCalendar();
     ensurePosterFontsLoaded(2250).catch(() => {});
 
+    // 9:00 AM Daily Calendar Download Reminder (In-App + Browser/OS Notification)
+    const DL_KEY = "al_ihsan_last_cal_download";
+    const DISMISS_KEY = "al_ihsan_cal_remind_dismissed";
+    const OS_NOTIFIED_KEY = "al_ihsan_os_notified_day";
+    const REMINDER_MSG = "ഇന്ന് നിങ്ങൾ DAY CALENDER ഡൌൺലോഡ് ചെയ്തില്ലല്ലോ!";
+
+    function updateNotifyMenuState() {
+      const lbl = document.getElementById("notifyToggleLabel");
+      const ico = document.getElementById("notifyToggleIcon");
+      const allowBtn = document.getElementById("calReminderAllowNotifyBtn");
+      if (!("Notification" in window)) {
+        if (lbl) lbl.textContent = "9 AM Reminder (In-App)";
+        if (allowBtn) allowBtn.classList.add("hidden");
+        return;
+      }
+      const perm = Notification.permission;
+      if (lbl) lbl.textContent = perm === "granted" ? "9 AM Alert: On" : perm === "denied" ? "9 AM Alert: Blocked" : "Enable 9 AM Alert";
+      if (ico) ico.textContent = perm === "granted" ? "🔔" : "🔕";
+      if (allowBtn) allowBtn.classList.toggle("hidden", perm !== "default");
+    }
+
+    async function requestReminderPermission() {
+      if (!("Notification" in window)) {
+        showAppToast("In-app 9 AM reminder is active", 3000);
+        return;
+      }
+      try {
+        const res = await Notification.requestPermission();
+        updateNotifyMenuState();
+        if (res === "granted") {
+          showAppToast("9:00 AM reminder alert enabled!", 3000);
+          checkDailyCalendarReminder();
+        } else if (res === "denied") {
+          showAppToast("Browser notification blocked; in-app reminder stays active", 3500);
+        }
+      } catch {}
+    }
+
+    function fireOsReminderNotification(today) {
+      if (!("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        if (localStorage.getItem(OS_NOTIFIED_KEY) === today) return;
+        localStorage.setItem(OS_NOTIFIED_KEY, today);
+      } catch {}
+      const title = "🔔 Al Ihsan Poster Studio";
+      const opts = {
+        body: REMINDER_MSG,
+        icon: "./pwa-icon-192.png?v=3",
+        badge: "./pwa-icon-192.png?v=3",
+        tag: `daily-cal-${today}`,
+        renotify: false
+      };
+      if (swReg && typeof swReg.showNotification === "function") {
+        swReg.showNotification(title, opts).catch(() => {});
+      } else {
+        try { new Notification(title, opts); } catch {}
+      }
+    }
+
+    function checkDailyCalendarReminder() {
+      const now = new Date();
+      const today = localDateKey(now);
+      const after9Am = now.getHours() >= 9;
+      let downloadedToday = false;
+      let dismissedToday = false;
+      try {
+        downloadedToday = localStorage.getItem(DL_KEY) === today;
+        dismissedToday = localStorage.getItem(DISMISS_KEY) === today;
+      } catch {}
+      const shouldRemind = after9Am && !downloadedToday;
+      const banner = document.getElementById("calReminderBanner");
+      if (banner) banner.classList.toggle("hidden", !(shouldRemind && !dismissedToday));
+      updateNotifyMenuState();
+      if (shouldRemind) fireOsReminderNotification(today);
+    }
+
+    function scheduleNext9AmCheck() {
+      const now = new Date();
+      const next9 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 2, 0);
+      if (now >= next9) next9.setDate(next9.getDate() + 1);
+      setTimeout(() => {
+        checkDailyCalendarReminder();
+        scheduleNext9AmCheck();
+      }, Math.max(1000, next9.getTime() - now.getTime()));
+    }
+
+    const calRemDlBtn = document.getElementById("calReminderDownloadBtn");
+    if (calRemDlBtn) {
+      calRemDlBtn.addEventListener("click", () => {
+        state.selectedDate = localDateKey();
+        state.overrides = {};
+        state.prayerOverrides = {};
+        renderCalendar();
+        exportPosterPng();
+      });
+    }
+    const calRemDismissBtn = document.getElementById("calReminderDismissBtn");
+    if (calRemDismissBtn) {
+      calRemDismissBtn.addEventListener("click", () => {
+        try { localStorage.setItem(DISMISS_KEY, localDateKey()); } catch {}
+        const banner = document.getElementById("calReminderBanner");
+        if (banner) banner.classList.add("hidden");
+      });
+    }
+    const calRemAllowBtn = document.getElementById("calReminderAllowNotifyBtn");
+    if (calRemAllowBtn) calRemAllowBtn.addEventListener("click", requestReminderPermission);
+    const notifyToggleBtn = document.getElementById("notifyToggleBtn");
+    if (notifyToggleBtn) {
+      notifyToggleBtn.addEventListener("click", () => {
+        if (menuDrop) menuDrop.classList.add("hidden");
+        requestReminderPermission();
+      });
+    }
+    checkDailyCalendarReminder();
+    scheduleNext9AmCheck();
+    setInterval(checkDailyCalendarReminder, 60000);
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") checkDailyCalendarReminder();
+    });
+
     // PWA Install, Auto-Update & 3-Dots Check for Updates (Android & iOS)
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || "2026.12.15.1";
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || "2026.12.17.2";
     let swReg = null;
     let toastTimer = null;
     function showAppToast(msg, ms = 3200) {
