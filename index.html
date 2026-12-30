@@ -1688,16 +1688,22 @@
       }
 
       // Determine whether yesterday was Hijri Day 29 (meaning today needs moon-sighting check!)
+      // Or whether we are in the early-month boundary window (Days 30, 1, 2, 3) without verification yet
       let isAfter29 = false;
+      let isLateBoundary = false;
       let currentMonthAr = effMonthAr;
       let currentYearStd = effYearStd;
       let nextInfo = getNextHijri(effMonthAr, effYearStd);
+      let opt1Start = dateKey;
+      let opt2Start = addDaysKey(dateKey, 1);
 
       if (matchedStartKey && effDayNum === 30) {
         // Confirmed month hit Day 29 yesterday -> today is Day 30 candidate unless next month started today
         const nextKey = `${nextInfo.yearStd}-${nextInfo.monthAr}`;
         if (!starts[nextKey]) {
           isAfter29 = true;
+          opt1Start = dateKey;
+          opt2Start = addDaysKey(dateKey, 1);
         }
       } else if (!matchedStartKey) {
         const baseDay = Number(base.hijriDayStd) || 1;
@@ -1707,6 +1713,8 @@
           currentMonthAr = base.hijriMonthAr;
           currentYearStd = base.hijriYearStd;
           nextInfo = getNextHijri(currentMonthAr, currentYearStd);
+          opt1Start = dateKey;
+          opt2Start = addDaysKey(dateKey, 1);
         } else if (baseDay === 1 && prevBaseDay === 29) {
           isAfter29 = true;
           currentMonthAr = prevBase.hijriMonthAr;
@@ -1716,16 +1724,37 @@
             monthMl: HIJRI_ML_NAMES[base.hijriMonthAr] || base.hijriMonthAr,
             yearStd: base.hijriYearStd
           };
+          opt1Start = dateKey;
+          opt2Start = addDaysKey(dateKey, 1);
+        } else if ((baseDay === 1 && prevBaseDay === 30) || baseDay === 2 || baseDay === 3) {
+          const day1BaseDate = addDaysKey(dateKey, -(baseDay - 1));
+          const dayBefore1 = lookupDate(addDaysKey(day1BaseDate, -1)).record;
+          currentMonthAr = dayBefore1.hijriMonthAr;
+          currentYearStd = dayBefore1.hijriYearStd;
+          nextInfo = {
+            monthAr: base.hijriMonthAr,
+            monthMl: HIJRI_ML_NAMES[base.hijriMonthAr] || base.hijriMonthAr,
+            yearStd: base.hijriYearStd
+          };
+          if (Number(dayBefore1.hijriDayStd) === 29) {
+            opt1Start = day1BaseDate;
+            opt2Start = addDaysKey(day1BaseDate, 1);
+          } else {
+            opt1Start = addDaysKey(day1BaseDate, -1);
+            opt2Start = day1BaseDate;
+          }
+          isLateBoundary = true;
         }
       }
 
-      const cycleKey = isAfter29
+      const isBoundaryWindow = isAfter29 || isLateBoundary;
+      const cycleKey = isBoundaryWindow
         ? `boundary:${nextInfo.yearStd}-${nextInfo.monthAr}`
         : `month:${effYearStd}-${effMonthAr}:${dateKey}`;
       const monthVerifyKey = `month:${effYearStd}-${effMonthAr}`;
       const boundaryKey = `boundary:${nextInfo.yearStd}-${nextInfo.monthAr}`;
       const hasBoundaryDecision = Boolean(starts[`${nextInfo.yearStd}-${nextInfo.monthAr}`]) || Boolean(state.sighting.verifiedCycles[boundaryKey]);
-      const isVerified = isAfter29 ? hasBoundaryDecision : true;
+      const isVerified = isBoundaryWindow ? hasBoundaryDecision : true;
 
       const dStd = String(effDayNum);
       const dAr = toArDigits(dStd);
@@ -1742,6 +1771,10 @@
         hijriFullAr: `${dAr} ${effMonthAr} ${yAr} هـ`,
         hijriStandard: `${dStd} ${effMonthAr} ${effYearStd} هـ`,
         isAfter29,
+        isLateBoundary,
+        isBoundaryWindow,
+        opt1Start,
+        opt2Start,
         currentMonthAr,
         currentMonthMl: HIJRI_ML_NAMES[currentMonthAr] || currentMonthAr,
         currentYearStd: String(currentYearStd),
@@ -1755,8 +1788,23 @@
       };
     }
 
+    const ML_GREG_MONTHS = ["ജനുവരി","ഫെബ്രുവരി","മാർച്ച്","ഏപ്രിൽ","മേയ്","ജൂൺ","ജൂലൈ","ഓഗസ്റ്റ്","സെപ്റ്റംബർ","ഒക്ടോബർ","നവംബർ","ഡിസംബർ"];
+    function formatShortMlDate(dateKey) {
+      const [y, m, d] = dateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const gMon = ML_GREG_MONTHS[(m || 1) - 1] || "";
+      const gDay = ML_DAYS[dt.getDay()] || "";
+      return `${gMon} ${d} (${gDay})`;
+    }
+
     function openHijriVerifyModal(pendingAction = null) {
       const ctxInfo = resolveHijriContext(state.selectedDate);
+      if (!ctxInfo.isBoundaryWindow) {
+        if (typeof showAppToast === "function") {
+          showAppToast("മാസപ്പിറവി പരിശോധന ഹിജ്‌റി 29-ന് ശേഷമേ ആക്ടീവ് ആകൂ", 3000);
+        }
+        return;
+      }
       state.hvPendingAction = pendingAction;
       state.hvShiftDelta = 0;
 
@@ -1774,34 +1822,40 @@
       const chk = document.getElementById("hvVerifyChk");
       const warn = document.getElementById("hvWarn");
 
-      badge.textContent = ctxInfo.isAfter29
-        ? "🌙 29 കഴിഞ്ഞു — പുതിയ മാസപ്പിറവി പരിശോധന"
-        : "🌙 ഹിജ്‌രി മാസപ്പിറവി പരിശോധന";
+      if (ctxInfo.isLateBoundary) {
+        const d1 = diffDaysKey(ctxInfo.opt1Start, state.selectedDate) + 1;
+        const d2 = diffDaysKey(ctxInfo.opt2Start, state.selectedDate) + 1;
+        const d1Str = String(Math.max(1, d1)).padStart(2, "0");
+        const d2Str = d2 === 0 ? "30" : String(Math.max(1, d2)).padStart(2, "0");
+        const d2Label = d2 === 0 ? `${ctxInfo.currentMonthMl} 30` : `${ctxInfo.nextMonthMl} ${d2Str}`;
 
-      title.textContent = `${ctxInfo.nextMonthMl} (${ctxInfo.nextMonthAr}) മാസം കണ്ടോ?`;
+        badge.textContent = "🌙 29-ന് ശേഷമുള്ള മാസപ്പിറവി ഉറപ്പുവരുത്തൽ";
+        title.textContent = `${ctxInfo.nextMonthMl} (${ctxInfo.nextMonthAr}) 01 എന്നായിരുന്നു തുടങ്ങിയത്?`;
+        sub.textContent = `കഴിഞ്ഞ മാസമായ ${ctxInfo.currentMonthMl} 29 കഴിഞ്ഞതിനു ശേഷം ${ctxInfo.nextMonthMl} 01 തുടങ്ങിയത് എന്നാണെന്ന് തിരഞ്ഞെടുത്ത് Verify ചെയ്ത് Confirm ചെയ്യുക.`;
 
-      if (ctxInfo.isAfter29) {
-        sub.textContent = `ഇന്നലെ ${ctxInfo.currentMonthMl} 29 ആയിരുന്നു. പുതിയ മാസമായ ${ctxInfo.nextMonthMl} മാസപ്പിറവി കണ്ടോ എന്ന് തിരഞ്ഞെടുത്ത് Verify ചെയ്ത് Confirm ചെയ്യുക.`;
+        yesTitle.textContent = `${formatShortMlDate(ctxInfo.opt1Start)} മുതൽ`;
+        yesDesc.textContent = `${ctxInfo.currentMonthMl} 29-ന് മാസപ്പിറവി കണ്ടു — ഇന്ന് ${ctxInfo.nextMonthMl} ${d1Str} ആകും`;
+        noTitle.textContent = `${formatShortMlDate(ctxInfo.opt2Start)} മുതൽ`;
+        noDesc.textContent = `${ctxInfo.currentMonthMl} 30 പൂർത്തിയാക്കി — ഇന്ന് ${d2Label} ആകും`;
+
+        const isBaseOpt1 = Number(ctxInfo.baseLookup.record.hijriDayStd) === d1;
+        yesRadio.checked = isBaseOpt1;
+        noRadio.checked = !isBaseOpt1;
+        shiftRow.classList.add("hidden");
       } else {
-        sub.textContent = `നിലവിലെ ഹിജ്‌രി തീയതി: ${ctxInfo.hijriDayStd} ${ctxInfo.hijriMonthMl} (${ctxInfo.hijriYearStd}). അടുത്ത മാസമായ ${ctxInfo.nextMonthMl} കണ്ടോ, അതോ നിലവിലെ ${ctxInfo.hijriMonthMl} മാസം തുടരുകയാണോ എന്ന് പരിശോധിക്കുക.`;
-      }
+        badge.textContent = "🌙 29 കഴിഞ്ഞു — പുതിയ മാസപ്പിറവി പരിശോധന";
+        title.textContent = `${ctxInfo.nextMonthMl} (${ctxInfo.nextMonthAr}) മാസം കണ്ടോ?`;
+        sub.textContent = `ഇന്നലെ ${ctxInfo.currentMonthMl} 29 ആയിരുന്നു. പുതിയ മാസമായ ${ctxInfo.nextMonthMl} മാസപ്പിറവി കണ്ടോ എന്ന് തിരഞ്ഞെടുത്ത് Verify ചെയ്ത് Confirm ചെയ്യുക.`;
 
-      yesTitle.textContent = `അതെ, ${ctxInfo.nextMonthMl} മാസം കണ്ടു (${ctxInfo.nextMonthMl} 01)`;
-      yesDesc.textContent = `ഇന്ന് ${ctxInfo.nextMonthMl} 1 (${ctxInfo.nextMonthAr} ١) ആയി പോസ്റ്റർ തയ്യാറാക്കുക`;
-
-      if (ctxInfo.isAfter29) {
+        yesTitle.textContent = `അതെ, ${ctxInfo.nextMonthMl} മാസം കണ്ടു (${ctxInfo.nextMonthMl} 01)`;
+        yesDesc.textContent = `ഇന്ന് ${ctxInfo.nextMonthMl} 1 (${ctxInfo.nextMonthAr} ١) ആയി പോസ്റ്റർ തയ്യാറാക്കുക`;
         noTitle.textContent = `ഇല്ല, മാസം കണ്ടില്ല (${ctxInfo.currentMonthMl} 30)`;
         noDesc.textContent = `ഇന്ന് ${ctxInfo.currentMonthMl} 30 ആയി തുടരുക; നാളെ ${ctxInfo.nextMonthMl} 1 ആകും`;
+
         const isBaseFirst = Number(ctxInfo.baseLookup.record.hijriDayStd) === 1;
         yesRadio.checked = isBaseFirst;
         noRadio.checked = !isBaseFirst;
         shiftRow.classList.add("hidden");
-      } else {
-        noTitle.textContent = `ഇല്ല, ${ctxInfo.nextMonthMl} മാസം ആയിട്ടില്ല (${ctxInfo.hijriMonthMl} ${String(ctxInfo.hijriDayStd).padStart(2, "0")} തുടരുക)`;
-        noDesc.textContent = `നിലവിലെ ${ctxInfo.hijriMonthMl} മാസം തന്നെ പോസ്റ്ററിൽ ഉപയോഗിക്കുക`;
-        noRadio.checked = true;
-        yesRadio.checked = false;
-        shiftRow.classList.remove("hidden");
       }
 
       document.querySelectorAll(".hv-shift-btn").forEach((b) => {
@@ -1946,18 +2000,31 @@
         ? "rounded-full bg-emerald-500/15 px-2.5 py-0.5 font-semibold text-emerald-700"
         : "rounded-full bg-amber-500/15 px-2.5 py-0.5 font-semibold text-amber-700";
 
+      const openVerifyBtn = document.getElementById("openHijriVerifyBtn");
       if (sightingCtx.isVerified) {
         els.calSightingCard.className = "rounded-xl border border-emerald-200 bg-emerald-50/70 p-3.5 space-y-2";
         els.calVerifyBadge.className = "rounded-full bg-emerald-500/20 px-2 py-0.5 text-[11px] font-bold text-emerald-800";
-        els.calVerifyBadge.textContent = sightingCtx.isAfter29 ? "✓ Verified" : "✓ സാധാരണ നില";
-        els.calVerifySummary.textContent = sightingCtx.isAfter29
+        els.calVerifyBadge.textContent = sightingCtx.isBoundaryWindow ? "✓ Verified" : "✓ സാധാരണ നില";
+        els.calVerifySummary.textContent = sightingCtx.isBoundaryWindow
           ? `${sightingCtx.hijriDayStd} ${sightingCtx.hijriMonthMl} (${record.hijriMonthAr}) · അടുത്ത മാസം: ${sightingCtx.nextMonthMl}`
-          : `${sightingCtx.hijriDayStd} ${sightingCtx.hijriMonthMl} (${record.hijriMonthAr}) · അടുത്ത മാസപ്പിറവി Confirmation: 29-ന് ശേഷം (${sightingCtx.nextMonthMl})`;
+          : `${sightingCtx.hijriDayStd} ${sightingCtx.hijriMonthMl} (${record.hijriMonthAr}) · മാസപ്പിറവി പരിശോധന 29-ന് ശേഷമേ ആവശ്യമുള്ളൂ`;
       } else {
         els.calSightingCard.className = "rounded-xl border border-amber-300 bg-amber-50/70 p-3.5 space-y-2";
         els.calVerifyBadge.className = "rounded-full bg-amber-500/20 px-2 py-0.5 text-[11px] font-bold text-amber-800";
         els.calVerifyBadge.textContent = "Verify ചെയ്യുക";
-        els.calVerifySummary.textContent = `29 കഴിഞ്ഞു — ${sightingCtx.nextMonthMl} മാസം കണ്ടോ എന്ന് Verify ചെയ്യുക.`;
+        els.calVerifySummary.textContent = sightingCtx.isLateBoundary
+          ? `29 കഴിഞ്ഞു — ${sightingCtx.nextMonthMl} 01 എന്നായിരുന്നു തുടങ്ങിയത് എന്ന് Verify ചെയ്യുക.`
+          : `29 കഴിഞ്ഞു — ${sightingCtx.nextMonthMl} മാസം കണ്ടോ എന്ന് Verify ചെയ്യുക.`;
+      }
+      if (openVerifyBtn) {
+        const allowVerify = sightingCtx.isBoundaryWindow;
+        openVerifyBtn.disabled = !allowVerify;
+        openVerifyBtn.className = allowVerify
+          ? "h-9 w-full rounded-md border border-[#053D80]/30 bg-white px-3 text-xs font-bold text-[#053D80] hover:bg-sky-50 cursor-pointer"
+          : "h-9 w-full rounded-md border border-slate-200 bg-slate-100 px-3 text-xs font-semibold text-slate-400 cursor-not-allowed";
+        openVerifyBtn.textContent = allowVerify
+          ? "🌙 മാസപ്പിറവി Verify / Confirm ചെയ്യുക"
+          : "🌙 മാസപ്പിറവി പരിശോധന (29-ന് ശേഷം മാത്രം)";
       }
 
       els.noteInput.value = record.note;
@@ -2496,7 +2563,13 @@
       const ctxInfo = resolveHijriContext(state.selectedDate);
       const isYes = document.getElementById("hvOptYes").checked;
 
-      if (isYes) {
+      if (ctxInfo.isLateBoundary) {
+        const nextKey = `${ctxInfo.nextYearStd}-${ctxInfo.nextMonthAr}`;
+        state.sighting.monthStarts[nextKey] = isYes ? ctxInfo.opt1Start : ctxInfo.opt2Start;
+        state.sighting.verifiedCycles[ctxInfo.boundaryKey] = true;
+        state.sighting.verifiedCycles[`month:${nextKey}`] = true;
+        state.sessionVerifiedKeys[`month:${nextKey}`] = true;
+      } else if (isYes) {
         const nextKey = `${ctxInfo.nextYearStd}-${ctxInfo.nextMonthAr}`;
         state.sighting.monthStarts[nextKey] = state.selectedDate;
         state.sighting.verifiedCycles[ctxInfo.boundaryKey] = true;
