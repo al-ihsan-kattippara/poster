@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="app-version" content="2026.12.26.1" />
+  <meta name="app-version" content="2026.12.30.1" />
   <title>Al Ihsan Kattippara — Poster Studio</title>
   <link rel="manifest" href="./manifest.webmanifest?v=3" />
   <link rel="icon" href="./favicon.png?v=3" />
@@ -12,6 +12,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Al Ihsan" />
   <meta id="metaThemeColor" name="theme-color" content="#ffffff" />
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
   <style>
     /* Self-contained Tailwind Preflight + Utility Styles (offline & CSP safe) */
     *, ::before, ::after { box-sizing: border-box; border-width: 0; border-style: solid; border-color: var(--border); }
@@ -777,7 +778,7 @@
               </button>
               <div class="px-3 py-1.5 text-[11px] text-[#6B7280] border-t border-[var(--border)] mt-1 flex items-center justify-between">
                 <span lang="ml">അപ്‌ഡേറ്റ്: ഓട്ടോ</span>
-                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.26.1</span>
+                <span id="appVersionBadge" class="font-semibold text-[#111827]">v2026.12.30.1</span>
               </div>
             </div>
           </div>
@@ -1316,7 +1317,7 @@
       </div>
       <div class="mt-3 flex items-center justify-between px-1 text-[11px] font-medium text-[#6B7280]">
         <span>© 2026 Al Ihsan Kattippara</span>
-        <span class="font-semibold">v2026.12.26.1</span>
+        <span class="font-semibold">v2026.12.30.1</span>
       </div>
     </footer>
 
@@ -2238,6 +2239,12 @@
       triggerPngDownload(dataUrl, filename);
       if (state.selectedDate === localDateKey()) {
         try { localStorage.setItem("al_ihsan_last_cal_download", state.selectedDate); } catch {}
+        try {
+          window.OneSignalDeferred = window.OneSignalDeferred || [];
+          window.OneSignalDeferred.push(async function(OneSignal) {
+            try { OneSignal.User.addTag("last_cal_download", state.selectedDate); } catch {}
+          });
+        } catch {}
         if (typeof checkDailyCalendarReminder === "function") checkDailyCalendarReminder();
       }
     }
@@ -3134,6 +3141,10 @@
         return;
       }
       try {
+        window.OneSignalDeferred = window.OneSignalDeferred || [];
+        window.OneSignalDeferred.push(async function(OneSignal) {
+          try { await OneSignal.Notifications.requestPermission(); } catch {}
+        });
         const res = await Notification.requestPermission();
         updateNotifyMenuState();
         if (res === "granted") {
@@ -3208,8 +3219,27 @@
       if (document.visibilityState === "visible") checkDailyCalendarReminder();
     });
 
+    // OneSignal Web Push SDK v16 Initialization
+    if (location.protocol.startsWith("http")) {
+      window.OneSignalDeferred = window.OneSignalDeferred || [];
+      window.OneSignalDeferred.push(async function(OneSignal) {
+        try {
+          const baseDir = location.pathname.endsWith("/") ? location.pathname : location.pathname.replace(/[^/]+$/, "");
+          const swPath = (baseDir + "OneSignalSDKWorker.js").replace(/^\/+/, "");
+          await OneSignal.init({
+            appId: "32f6d56c-4d2d-4df5-850a-6aa064683ffd",
+            serviceWorkerParam: { scope: baseDir },
+            serviceWorkerPath: swPath,
+            notifyButton: { enable: false }
+          });
+          OneSignal.Notifications.addEventListener("permissionChange", () => updateNotifyMenuState());
+          updateNotifyMenuState();
+        } catch {}
+      });
+    }
+
     // PWA Install, Auto-Update & 3-Dots Check for Updates (Android & iOS)
-    const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || "2026.12.26.1";
+    const APP_VERSION = (document.querySelector('meta[name="app-version"]') || {}).content || "2026.12.30.1";
     let swReg = null;
     let toastTimer = null;
     function showAppToast(msg, ms = 3200) {
